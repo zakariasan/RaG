@@ -110,7 +110,7 @@ def answer_dataset(
     with open(path, 'w', encoding='utf-8') as f:
         f.write(out.model_dump_json(indent=4))
     print(
-        f'Processed {question_ans} '
+        f'Processed {len(question_ans)} '
         f'of {len(questions.search_results)} questions'
     )
     print(f'Saved student_search_results_and_answer to {path}')
