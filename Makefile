@@ -19,5 +19,5 @@ lint:
 		--check-untyped-defs
 
 lint-strict:
-	uv run flake8 src
-	uv run mypy src --strict
+	uv run flake8  . 
+	uv run mypy  .  --strict
