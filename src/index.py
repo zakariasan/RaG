@@ -28,18 +28,6 @@ def git_file() -> list[str]:
     return res
 
 
-# def skip_file(path: str) -> bool:
-#    """skip files in .gotignore"""
-#    to_skip = git_file()
-#    return path in to_skip
-
-
-# def skip_folder(path: str) -> bool:
-#    """skip folders ignored by git"""
-#    path = path.split('/')[-1]
-#    to_skip = git_file()
-#    return path + '/' in to_skip
-
 
 def is_ignored(name: str, patterns: list[str]) -> bool:
     """ Replace is ignored file or folder deppend on """
@@ -107,7 +95,6 @@ def tokenizer(string: str) -> list[str]:
             for part in parts:
                 res.append(part.lower())
     return [ibm for ibm in res if len(ibm) > 1]
-
 
 def index(
     max_chunk_size: int = 2000,
