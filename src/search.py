@@ -25,8 +25,8 @@ def retrieve(
     Search helper for a query in the corpus of processed/chunks.json get the
     least top-K
     """
-    if isinstance(k, bool) or not isinstance(k, int) or k <= 0 or k >= 100:
-        raise ValueError('K must be positive.')
+    if isinstance(k, bool) or not isinstance(k, int) or k <= 0 or k > 100:
+        raise ValueError('--k must be positive under 100.')
 
     query = str(query)
     tokens = tokenizer(query)
@@ -64,7 +64,7 @@ def search(
 
 def search_dataset(
     dataset_path: str =
-    'data/datasets_public/public/UnansweredQuestions/dataset_docs_public.json',
+    'data/datasets/UnansweredQuestions/dataset_docs_public.json',
     k: int = 10,
     save_directory: str = 'data/output/search_results/UnansweredQuestions',
     save_processed: str = 'data/processed',
@@ -72,8 +72,8 @@ def search_dataset(
 ) -> None:
     """search from the input datasets"""
 
-    if k <= 0:
-        raise ValueError("--k must be positive.")
+    if isinstance(k, bool) or not isinstance(k, int) or k <= 0 or k >= 100:
+        raise ValueError('--k must be positive.')
     try:
         ds = RagDataset.model_validate_json(ft_open(dataset_path))
         chunks = json.loads(ft_open(os.path.join(save_processed, saved_file)))

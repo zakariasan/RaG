@@ -30,10 +30,11 @@ def answer(
     os.makedirs(save_directory, exist_ok=True)
     sources = retrieve(query, k=k, save_directory=index_dir)
 
+    g = Generator()
     a = Augmentation()
     a.read_sources(sources)
     msg = a.build_prompt(query)
-    ans = Generator().generate(msg)
+    ans = g.generate(msg)
     search_res = MinimalAnswer(
         question_id=str(uuid.uuid4()),
         question=query,
