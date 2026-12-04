@@ -1,11 +1,34 @@
+.PHONY: install run index search evaluate answer debug clean lint lint-strict
+
+PY := uv run python -m src
+QUESTION  := data/datasets/UnansweredQuestions
+ANS  := data/datasets/AnsweredQuestions
+SR := data/output/search_results/UnansweredQuestions
+
 install:
 	uv sync
 
-run:
-	uv run python -m src index --max_chunk_size 2000
+index:
+	$(PY) index --max_chunk_size 2000
+
+search:
+	$(PY) search_dataset --dataset_path $(QUESTION)/dataset_docs_public.json --k 10 --save_directory $(SR)
+	$(PY) search_dataset --dataset_path $(QUESTION)/dataset_code_public.json --k 10 --save_directory $(SR)
+
+evaluate:
+	$(PY) evaluate --student_search_results_path $(SR)/dataset_docs_public.json --dataset_path $(ANS)/dataset_docs_public.json
+	$(PY) evaluate --student_search_results_path $(SR)/dataset_code_public.json --dataset_path $(ANS)/dataset_code_public.json
+
+
+answer:
+	$(PY) answer_dataset --student_search_results_path $(SR)/dataset_docs_public.json
+	$(PY) answer_dataset --student_search_results_path $(SR)/dataset_code_public.json
+
+run: index search evaluate
+
 
 debug:
-	pudb -m src
+	uv run python pudb -m src
 
 clean:
 	find . -name "__pycache__" -type d -exec rm -rf {} +

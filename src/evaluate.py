@@ -4,8 +4,7 @@ from .models import (
     MoulinetteAnsweredQuestion
 )
 from .utils import ft_open
-
-# from tqdm import tqdm
+import os
 
 
 def iou(a: int, b: int, c: int, d: int) -> float:
@@ -64,6 +63,14 @@ def evaluate(
     max_context_length: int = 2000
 ) -> None:
     """Check your answer protocol"""
+    if not os.path.isfile(student_search_results_path):
+        raise ValueError(
+            f'Search results not found: {student_search_results_path} '
+            '(run "make search" first)')
+    if not os.path.isfile(dataset_path):
+        raise ValueError(
+            f'Ground truth not found: {dataset_path} '
+            '(put the files in data/datasets/AnsweredQuestions/)')
     questions = StudentSearchResults.model_validate_json(
         ft_open(
             student_search_results_path))

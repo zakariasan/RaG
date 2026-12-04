@@ -1,6 +1,7 @@
 from .utils import ft_open
 
 from .models import MinimalSource
+PROMPT_V = 1
 
 
 class Augmentation:

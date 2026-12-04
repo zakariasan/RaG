@@ -1,3 +1,8 @@
+import os
+from typing import Any
+import json
+
+
 def ft_open(filename: str) -> str:
     """Open a file """
     with open(filename, 'r', encoding='utf-8') as f:
@@ -42,3 +47,24 @@ def hard_split(
             res.append((chunk_start, chunk_start + max_size))
             chunk_start += max_size
     return res
+
+
+def cache_load(path: str) -> dict[str, Any]:
+    """Load data form the cache"""
+    try:
+        data = json.loads(ft_open(path))
+    except (OSError, ValueError):
+        return {}
+    return data if isinstance(data, dict) else {}
+
+
+def cache_save(path: str, data: dict[str, Any]) -> None:
+    """Save data into the cache for fast ans or indexing next time"""
+    try:
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        tmp = path + '.tmp'
+        with open(tmp, 'w', encoding='utf-8') as f:
+            json.dump(data, f)
+        os.replace(tmp, path)  # atomic: Ctrl-C never leaves half a file
+    except OSError:
+        pass

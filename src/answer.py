@@ -1,8 +1,8 @@
 import os
 
-from .augmentation import Augmentation
+from .augmentation import Augmentation, PROMPT_V
 
-from .utils import ft_open
+from .utils import ft_open, cache_load, cache_save
 
 from tqdm import tqdm
 from .models import (
@@ -14,6 +14,7 @@ from .models import (
 from .search import retrieve
 
 import uuid
+from typing import Any
 
 
 def answer(
@@ -22,19 +23,42 @@ def answer(
     save_directory: str =
     'data/output/search_results_and_answer/query',
     index_dir: str = 'data/processed',
-    out_file: str = 'student_search_result_and_answer.json'
+    out_file: str = 'student_search_result_and_answer.json',
+    enable_cache: bool = False,
+    cache_dir: str = 'data/cache'
 ) -> None:
     """Answer the query from retreved data"""
 
-    from .generation import Generator
-    os.makedirs(save_directory, exist_ok=True)
-    sources = retrieve(query, k=k, save_directory=index_dir)
+    query = str(query)
+    sources = retrieve(
+        query,
+        k=k,
+        save_directory=index_dir,
+        enable_cache=enable_cache, cache_dir=cache_dir)
 
-    g = Generator()
-    a = Augmentation()
-    a.read_sources(sources)
-    msg = a.build_prompt(query)
-    ans = g.generate(msg)
+    ids = ','.join(
+        f'{s.file_path}:{s.first_character_index}:{s.last_character_index}'
+        for s in sources
+    )
+
+    key = f'{query.strip().lower()}|{ids}|{PROMPT_V}'
+
+    cache_path = os.path.join(cache_dir, 'answer.json')
+    cache: dict[str, Any] = {} if not enable_cache else cache_load(cache_path)
+
+    ans = cache.get(key)
+    if not isinstance(ans, str):
+        from .generation import Generator
+        g = Generator()
+        a = Augmentation()
+        a.read_sources(sources)
+        msg = a.build_prompt(query)
+        ans = g.generate(msg)
+        if enable_cache:
+            cache[key] = ans
+            cache_save(cache_path, cache)
+
+    os.makedirs(save_directory, exist_ok=True)
     search_res = MinimalAnswer(
         question_id=str(uuid.uuid4()),
         question=query,
@@ -68,7 +92,10 @@ def answer_dataset(
 
     if isinstance(k, bool) or not isinstance(k, int) or k <= 0:
         raise ValueError('--k must be positive.')
-
+    if not os.path.isfile(student_search_results_path):
+        raise ValueError(
+            f'Search results not found: {student_search_results_path} '
+            '(run "make search" first)')
     from .generation import Generator
 
     os.makedirs(save_directory, exist_ok=True)

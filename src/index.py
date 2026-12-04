@@ -3,7 +3,7 @@ import json
 import os
 import re
 
-import bm25s
+from .bm25 import BM25
 from tqdm import tqdm
 
 from .models import MinimalSource
@@ -26,7 +26,6 @@ def git_file() -> list[str]:
     res.append('.git')
     res.append('.gitignore')
     return res
-
 
 
 def is_ignored(name: str, patterns: list[str]) -> bool:
@@ -96,6 +95,7 @@ def tokenizer(string: str) -> list[str]:
                 res.append(part.lower())
     return [ibm for ibm in res if len(ibm) > 1]
 
+
 def index(
     max_chunk_size: int = 2000,
     files: str = 'data/raw',
@@ -108,8 +108,9 @@ def index(
             or not 0 < max_chunk_size <= 2000:
         raise ValueError("--max_chunk_size must be an integer in 1..2000")
 
+    if not os.path.exists(files):
+        raise ValueError(f'Corpus not found: {files} put the vllm in data/raw')
     try:
-
         chunk_meta, txt = index_machine(files, max_chunk_size)
         os.makedirs(save_dir, exist_ok=True)
         chunks_path = os.path.join(save_dir, 'chunks.json')
@@ -118,14 +119,13 @@ def index(
 
         corpus_tokens = [
             tokenizer(t) for t in tqdm(txt, desc='Tokenizing', unit=' chunk')]
-        # corpus_tokens = bm25s.tokenize(''.join(txt))
 
         if not any(corpus_tokens):
             raise ValueError('No tokens produced (max_chunk_size too small?)')
 
-        retriever = bm25s.BM25()
+        retriever = BM25()
         retriever.index(corpus_tokens)
-        retriever.save(save_dir)
+        retriever.save(os.path.join(save_dir, 'bm25.json'))
 
         with open(chunks_path, 'w', encoding='utf-8') as file_opend:
             json.dump(

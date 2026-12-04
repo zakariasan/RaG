@@ -1,5 +1,6 @@
 import math
 from collections import Counter
+import json
 
 
 class BM25:
@@ -32,6 +33,8 @@ class BM25:
             corpus: token list of every chunk; position = chunk id.
         """
         self.n = len(corpus)
+        if self.n == 0:
+            raise ValueError("We need corpus where to make index")
         self.dl = [len(doc) for doc in corpus]
         self.avgdl = sum(self.dl) / self.n
         for i, doc in enumerate(corpus):
@@ -55,7 +58,41 @@ class BM25:
         scores: dict[int, float] = {}
         for term in query:
             for i, tf in self.postings.get(term, []):
-                norm = self.k1 * (1 - self.b + self.b * self.dl[i] / self.avgdl)
+                norm = self.k1 * (
+                    1 - self.b + self.b * self.dl[i] / self.avgdl)
                 s = self.idf[term] * tf * (self.k1 + 1) / (tf + norm)
                 scores[i] = scores.get(i, 0.0) + s
         return sorted(scores, key=lambda i: -scores[i])[:k]
+
+    def save(self, path: str) -> None:
+        """Write the index to a JSON file.
+
+        Args:
+            path: output file (e.g. data/processed/bm25.json).
+        """
+        state = {'k1': self.k1, 'b': self.b, 'n': self.n,
+                 'avgdl': self.avgdl, 'dl': self.dl,
+                 'idf': self.idf, 'postings': self.postings
+                 }
+        with open(path, 'w', encoding='utf-8') as f:
+            json.dump(state, f)
+
+    @classmethod
+    def load(cls, path: str) -> 'BM25':
+        """Read an index written by save().
+
+        Args:
+            path: file written by save().
+
+        Returns:
+            A ready-to-query BM25.
+        """
+        with open(path, 'r', encoding='utf-8') as f:
+            state = json.load(f)
+        bm = cls(state['k1'], state['b'])
+        bm.n = state['n']
+        bm.avgdl = state['avgdl']
+        bm.dl = state['dl']
+        bm.idf = state['idf']
+        bm.postings = state['postings']
+        return bm
