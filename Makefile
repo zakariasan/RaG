@@ -28,11 +28,12 @@ run: index search evaluate
 
 
 debug:
-	uv run python pudb -m src
+	uv run python pdb -m src
 
 clean:
 	find . -name "__pycache__" -type d -exec rm -rf {} +
 	rm -rf .mypy_cache
+	rm -rf /data/cache
 
 lint:
 	uv run flake8 .

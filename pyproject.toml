@@ -5,7 +5,6 @@ description = "Add your description here"
 readme = "README.md"
 requires-python = ">=3.13"
 dependencies = [
-    "bm25s>=0.3.13",
     "fire>=0.7.1",
     "flake8>=7.4.1",
     "mypy>=2.4.0",
