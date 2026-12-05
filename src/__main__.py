@@ -8,6 +8,13 @@ from .search import (search, search_dataset)
 from .evaluate import evaluate
 from .answer import answer, answer_dataset
 
+
+def api_server(host: str = '127.0.0.1', port: int = 1337) -> None:
+    """Universe of the api start from here"""
+    from .api import api_server as run
+    run(host, port)
+
+
 if __name__ == '__main__':
     try:
         fire.Fire(
@@ -17,7 +24,8 @@ if __name__ == '__main__':
                 'search_dataset': search_dataset,
                 'evaluate': evaluate,
                 'answer': answer,
-                'answer_dataset': answer_dataset
+                'answer_dataset': answer_dataset,
+                'api_server': api_server
             })
     except ValidationError as e:
         print(f"Error404: invalid json/dataset: {e}")

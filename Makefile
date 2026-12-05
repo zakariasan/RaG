@@ -1,4 +1,4 @@
-.PHONY: install run index search evaluate answer debug clean lint lint-strict
+.PHONY: install run index search evaluate answer debug clean lint lint-strict api_server
 
 PY := uv run python -m src
 QUESTION  := data/datasets/UnansweredQuestions
@@ -7,6 +7,9 @@ SR := data/output/search_results/UnansweredQuestions
 
 install:
 	uv sync
+
+api_server:
+	uv run python -m src api_server
 
 index:
 	$(PY) index --max_chunk_size 2000
@@ -33,7 +36,7 @@ debug:
 clean:
 	find . -name "__pycache__" -type d -exec rm -rf {} +
 	rm -rf .mypy_cache
-	rm -rf /data/cache
+	rm -rf data/cache
 
 lint:
 	uv run flake8 .
