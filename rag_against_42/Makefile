@@ -1,8 +1,8 @@
 .PHONY: install run index search evaluate answer debug clean lint lint-strict api_server
 
 PY := uv run python -m src
-QUESTION  := data/datasets/UnansweredQuestions
-ANS  := data/datasets/AnsweredQuestions
+QUESTION  := data/datasets_public/public/UnansweredQuestions
+ANS  := data/datasets_public/public/AnsweredQuestions
 SR := data/output/search_results/UnansweredQuestions
 
 install:

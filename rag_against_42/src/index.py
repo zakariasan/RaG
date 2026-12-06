@@ -75,9 +75,6 @@ def index_machine(
                 chunk_texts.append(src[start:end])
         except (SyntaxError, UnicodeDecodeError, OSError):
             continue
-        # print(chunk_meta)
-        # sorted(chunk_meta, key=lambda item: item.file_path)
-
     return chunk_meta, chunk_texts
 
 
